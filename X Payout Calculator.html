@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Estimate your X Original Content Rewards payout by niche, based on 34 public payout reports." />
+<link rel="icon" href="data:," />
+<title>X Payout Calculator</title>
+<style>
+  :root{
+    --bg:#000000;
+    --bg2:#050b16;
+    --panel:#0a1424;
+    --panel2:#0d1a30;
+    --panel3:#101f38;
+    --line:#1e2d47;
+    --line-soft:#16233a;
+    --text:#e7e9ea;
+    --muted:#8b98a9;
+    --muted2:#6b7a8d;
+    --blue:#1d9bf0;
+    --blue-dark:#0f4c75;
+    --blue-soft:rgba(29,155,240,.14);
+    --green:#00ba7c;
+    --green-soft:rgba(0,186,124,.13);
+    --amber:#ffd400;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 480px at 85% -120px, rgba(29,155,240,.16), transparent 60%),
+      radial-gradient(700px 420px at -10% 320px, rgba(0,186,124,.07), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 520px);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 56px}
+
+  /* ---------- header ---------- */
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--blue);background:var(--blue-soft);
+    border:1px solid rgba(29,155,240,.35);
+    padding:7px 12px;border-radius:999px;
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+  h1{
+    margin:18px 0 10px;
+    font-size:clamp(34px,6.2vw,58px);
+    line-height:1.04;letter-spacing:-.025em;font-weight:850;
+    max-width:16ch;
+  }
+  h1 .hl{color:var(--blue)}
+  .lede{margin:0;color:var(--muted);font-size:clamp(15.5px,2.4vw,18px);line-height:1.55;max-width:62ch}
+  .lede strong{color:var(--text);font-weight:700}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted2);font-size:13.5px}
+  .meta-row span{display:inline-flex;align-items:center;gap:6px}
+  .meta-row svg{flex:none}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;margin-top:30px;align-items:start}
+  @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+  .grid>*{min-width:0}
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius);
+    padding:22px;
+  }
+  .step-label{
+    display:flex;align-items:center;gap:10px;
+    font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+    margin:0 0 14px;
+  }
+  .step-num{
+    display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+    background:var(--blue);color:#fff;font-size:13px;font-weight:800;letter-spacing:0;flex:none;
+  }
+  .section-gap{margin-top:28px}
+
+  /* niche cards */
+  .niches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (max-width:430px){.niches{gap:8px}.niche{padding:14px 11px 12px;min-height:98px}.niche .n-name{font-size:14.5px}.niche .n-rate{font-size:20px}.niche .n-rate small{display:block;margin-top:2px;font-size:11px}.niche .n-tag{font-size:11.5px}.card{padding:18px 15px}.wrap{padding:22px 13px 48px}}
+  .niche{
+    position:relative;text-align:left;
+    background:var(--panel);border:1.5px solid var(--line);
+    border-radius:16px;padding:16px 14px 14px;color:var(--text);
+    min-height:104px;transition:border-color .15s,background .15s,transform .1s;
+  }
+  .niche:hover{border-color:#2c4568}
+  .niche:active{transform:scale(.985)}
+  .niche[aria-pressed="true"]{
+    border-color:var(--blue);
+    background:linear-gradient(180deg,rgba(29,155,240,.18),rgba(29,155,240,.07));
+  }
+  .niche .check{
+    position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;background:var(--blue);color:#fff;
+    opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s;
+  }
+  .niche[aria-pressed="true"] .check{opacity:1;transform:scale(1)}
+  .niche .n-name{display:block;font-weight:800;font-size:16px;line-height:1.25;padding-right:24px}
+  .niche .n-rate{display:block;margin-top:8px;font-size:24px;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .niche .n-rate small{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .niche .n-tag{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}
+  .niche .n-tag.top{color:var(--green);font-weight:700}
+
+  /* impressions */
+  .imp-row{display:flex;align-items:stretch;gap:10px}
+  .imp-field{
+    flex:1;display:flex;align-items:center;gap:8px;
+    background:#000;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;
+    min-width:0;
+  }
+  .imp-field:focus-within{border-color:var(--blue)}
+  .imp-field input{
+    flex:1;min-width:0;width:100%;background:none;border:0;color:var(--text);
+    font-size:26px;font-weight:850;letter-spacing:-.01em;padding:13px 0;
+    font-variant-numeric:tabular-nums;
+  }
+  .imp-field input:focus{outline:none}
+  .imp-field .unit{color:var(--muted2);font-size:13px;font-weight:700;white-space:nowrap}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .preset{
+    background:var(--panel3);border:1px solid var(--line);color:var(--text);
+    border-radius:999px;padding:10px 16px;min-height:42px;
+    font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;
+    transition:border-color .15s,background .15s;
+  }
+  .preset:hover{border-color:var(--blue)}
+  .preset.active{background:var(--blue);border-color:var(--blue);color:#fff}
+  .slider-wrap{margin-top:20px}
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;display:block;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:8px;border-radius:999px;
+    background:linear-gradient(90deg,var(--blue) var(--fill,50%),#1c2c47 var(--fill,50%));
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:28px;height:28px;border-radius:50%;background:#fff;
+    border:6px solid var(--blue);margin-top:-10px;
+    box-shadow:0 2px 10px rgba(0,0,0,.55);cursor:grab;
+  }
+  input[type="range"]::-moz-range-track{height:8px;border-radius:999px;background:#1c2c47}
+  input[type="range"]::-moz-range-progress{height:8px;border-radius:999px;background:var(--blue)}
+  input[type="range"]::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;background:#fff;border:6px solid var(--blue);cursor:grab;
+  }
+  .slider-scale{display:flex;justify-content:space-between;color:var(--muted2);font-size:12px;font-weight:600;margin-top:-4px}
+  .hint{color:var(--muted);font-size:13.5px;line-height:1.5;margin:14px 0 0}
+  .hint strong{color:var(--amber);font-weight:700}
+
+  /* ---------- result (screenshot panel) ---------- */
+  .result{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(520px 300px at 90% -60px, rgba(29,155,240,.28), transparent 62%),
+      linear-gradient(165deg,#0d213f,#071426 55%,#050d1a);
+    border:1px solid #24456e;
+    border-radius:24px;padding:26px 24px 22px;
+  }
+  .result::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:4px;
+    background:linear-gradient(90deg,var(--blue),var(--green));
+  }
+  .result-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .result-kicker{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#9ecdf5}
+  .result-niche{margin-top:5px;font-size:17px;font-weight:800}
+  .result-x{
+    flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    background:#000;border:1px solid #2a3f5f;color:#fff;font-weight:900;font-size:19px;
+  }
+  .payout{
+    margin:14px 0 2px;
+    font-size:clamp(58px,11vw,86px);line-height:1;font-weight:900;letter-spacing:-.035em;
+    font-variant-numeric:tabular-nums;
+  }
+  .payout .cents{color:#9ecdf5}
+  .result-sub{color:#b7c6d8;font-size:15px;line-height:1.5;margin:6px 0 0}
+  .result-sub strong{color:#fff}
+  .result-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+  .rstat{background:rgba(0,0,0,.38);border:1px solid rgba(120,170,225,.22);border-radius:14px;padding:13px 14px}
+  .rstat .r-label{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#8fb4d8}
+  .rstat .r-value{margin-top:5px;font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.25}
+  .rstat .r-note{margin-top:2px;font-size:12.5px;color:#93a7bd;line-height:1.4}
+  .result-foot{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-top:20px;padding-top:16px;border-top:1px dashed rgba(120,170,225,.3);
+    color:#8fb4d8;font-size:13px;font-weight:600;
+  }
+  .result-foot .handle{color:#fff;font-weight:800}
+  .verdict{
+    margin-top:16px;background:var(--green-soft);border:1px solid rgba(0,186,124,.4);
+    border-radius:14px;padding:13px 15px;font-size:14.5px;line-height:1.55;color:#d8f5e9;
+  }
+  .verdict strong{color:#fff}
+
+  /* comparison */
+  .compare h2,.goal h2,.method h2,.share h2{
+    margin:0 0 6px;font-size:22px;font-weight:850;letter-spacing:-.015em;
+  }
+  .compare .sub,.goal .sub,.share .sub{margin:0 0 18px;color:var(--muted);font-size:14.5px;line-height:1.55}
+  .bar-row{padding:11px 12px;border-radius:14px;border:1px solid transparent}
+  .bar-row.selected{background:var(--blue-soft);border-color:rgba(29,155,240,.4)}
+  .bar-row.all{border-top:1px dashed var(--line);border-radius:0;margin-top:6px;padding-top:16px}
+  .bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .bar-name{font-weight:750;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .you-badge{
+    font-size:10.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;
+    background:var(--blue);color:#fff;border-radius:999px;padding:2.5px 8px;
+  }
+  .bar-amount{font-weight:850;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bar-meta{color:var(--muted2);font-size:12.5px;margin-top:1px;font-variant-numeric:tabular-nums}
+  .track{height:10px;border-radius:999px;background:#16263f;margin-top:8px;overflow:hidden}
+  .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#1473b8,var(--blue));transition:width .35s ease;min-width:4px}
+  .bar-row.selected .fill{background:linear-gradient(90deg,var(--blue),var(--green))}
+  .bar-row.all .fill{background:#5b6b80}
+  .compare-note{margin:16px 2px 0;color:var(--muted);font-size:14px;line-height:1.55}
+  .compare-note strong{color:var(--text)}
+
+  /* goal */
+  .goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+  @media (max-width:520px){.goal-grid{grid-template-columns:1fr}}
+  .goal-out{background:#000;border:1px solid var(--line-soft);border-radius:16px;padding:16px}
+  .goal-out .g-label{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .goal-out .g-value{margin-top:6px;font-size:30px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .goal-out .g-note{margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
+  .goal-out.cautious{border-color:rgba(255,212,0,.35)}
+  .goal-out.cautious .g-label{color:var(--amber)}
+  .dollar-field{
+    display:flex;align-items:center;gap:6px;flex:1;min-width:0;
+    background:#000;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;
+  }
+  .dollar-field:focus-within{border-color:var(--blue)}
+  .dollar-field .sign{font-size:24px;font-weight:850;color:var(--green)}
+  .dollar-field input{
+    flex:1;min-width:0;width:100%;background:none;border:0;color:var(--text);
+    font-size:26px;font-weight:850;padding:13px 0;font-variant-numeric:tabular-nums;
+  }
+  .dollar-field input:focus{outline:none}
+
+  /* share */
+  .share-text{
+    background:#000;border:1px solid var(--line-soft);border-radius:16px;
+    padding:16px;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;
+    color:#d6dde6;margin:0;
+  }
+  .btn-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .btn{
+    border-radius:999px;padding:13px 22px;min-height:48px;
+    font-weight:800;font-size:15px;border:1.5px solid var(--line);
+    background:var(--panel3);color:var(--text);
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+    transition:background .15s,border-color .15s,transform .1s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;flex:1;min-width:200px}
+  .btn.primary:hover{background:#1a8cd8}
+  .btn.primary.copied{background:var(--green);border-color:var(--green)}
+  .btn.ghost:hover{border-color:#2c4568}
+
+  /* methodology */
+  .method{margin-top:18px}
+  .method .sub{margin:0 0 6px;color:var(--muted);font-size:14.5px;line-height:1.55}
+  .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+  @media (max-width:680px){.facts{grid-template-columns:1fr}}
+  .fact{background:var(--panel);border:1px solid var(--line-soft);border-radius:16px;padding:17px}
+  .fact h3{margin:0 0 7px;font-size:15.5px;font-weight:800;display:flex;gap:9px;align-items:center}
+  .fact h3 .fic{
+    flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:var(--blue-soft);color:var(--blue);
+  }
+  .fact p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+  .fact p strong{color:var(--text)}
+  .spread{margin-top:14px}
+  .spread-track{position:relative;height:12px;border-radius:999px;background:linear-gradient(90deg,#3a2b00,var(--amber) 55%,var(--green));margin:26px 6px 8px}
+  .spread-dot{
+    position:absolute;top:50%;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:5px solid #000;transform:translate(-50%,-50%);
+    box-shadow:0 0 0 2px #fff;
+  }
+  .spread-labels{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .spread-labels .mid{color:var(--text);font-weight:800;text-align:center}
+  .budget{
+    margin-top:16px;border:1px solid rgba(255,212,0,.4);background:rgba(255,212,0,.07);
+    border-radius:16px;padding:17px 18px;font-size:15.5px;line-height:1.6;
+  }
+  .budget strong{color:var(--amber)}
+  footer{
+    margin-top:30px;padding-top:20px;border-top:1px solid var(--line-soft);
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    color:var(--muted2);font-size:13.5px;line-height:1.55;
+  }
+  footer .handle{color:var(--text);font-weight:800}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <span class="eyebrow"><span class="dot"></span> Based on 34 real payout reports</span>
+  <h1>What will X <span class="hl">actually pay you?</span></h1>
+  <p class="lede">Different niches pay very differently. Pick your niche, enter your <strong>verified impressions</strong>, and see your estimated payout — using median rates from <strong>34 public X Original Content Rewards reports</strong>.</p>
+  <div class="meta-row">
+    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1d9bf0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> No signup</span>
+    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1d9bf0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg> Instant estimate</span>
+    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1d9bf0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Nov 6, Nov 20 &amp; Dec 4 payouts</span>
+  </div>
+
+  <div class="grid">
+    <!-- ============ INPUTS ============ -->
+    <section class="card" aria-label="Calculator inputs">
+      <p class="step-label"><span class="step-num">1</span> Pick your niche</p>
+      <div class="niches" id="niches" role="group" aria-label="Choose your niche"></div>
+
+      <div class="section-gap">
+        <p class="step-label"><span class="step-num">2</span> Verified impressions</p>
+        <div class="imp-row">
+          <label class="imp-field">
+            <span class="sr-only">Verified impressions</span>
+            <input id="impInput" type="text" inputmode="numeric" autocomplete="off" value="100,000" aria-label="Verified impressions" />
+            <span class="unit">verified</span>
+          </label>
+        </div>
+        <div class="presets" id="presets" role="group" aria-label="Quick impression amounts"></div>
+        <div class="slider-wrap">
+          <input id="impSlider" type="range" min="0" max="1000" step="1" aria-label="Verified impressions slider" />
+          <div class="slider-scale"><span>1K</span><span>10K</span><span>100K</span><span>1M</span><span>2M</span></div>
+        </div>
+        <p class="hint"><strong>Verified impressions are the number that pays</strong> — not total views. Total views can be 10x bigger and still pay little.</p>
+      </div>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <section aria-label="Your estimated payout">
+      <div class="result" id="resultPanel">
+        <div class="result-top">
+          <div>
+            <div class="result-kicker">Estimated X payout</div>
+            <div class="result-niche" id="resNiche">Builder &amp; Tech</div>
+          </div>
+          <div class="result-x" aria-hidden="true">𝕏</div>
+        </div>
+        <div class="payout" id="resPayout">$122<span class="cents">.00</span></div>
+        <p class="result-sub" id="resSub">for <strong>100,000</strong> verified impressions</p>
+        <div class="result-stats">
+          <div class="rstat">
+            <div class="r-label">Your niche rate</div>
+            <div class="r-value" id="resRate">$1.22</div>
+            <div class="r-note">median per 1,000 verified impressions</div>
+          </div>
+          <div class="rstat">
+            <div class="r-label">Cautious budget range</div>
+            <div class="r-value" id="resRange">$50 – $100</div>
+            <div class="r-note">at $0.50–$1.00 per 1,000 — plan around this</div>
+          </div>
+        </div>
+        <div class="verdict" id="resVerdict"></div>
+        <div class="result-foot">
+          <span>Median of 34 public payout reports</span>
+          <span>by <span class="handle">@elsie3930</span></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ COMPARISON ============ -->
+  <section class="card compare" style="margin-top:18px" aria-label="Compare niches">
+    <h2>Same impressions, different niche</h2>
+    <p class="sub" id="compareSub">What 100,000 verified impressions would pay at each niche's median rate.</p>
+    <div id="bars"></div>
+    <p class="compare-note">Builder &amp; Tech and Growth on X creators were paid <strong>roughly 2x more per verified impression</strong> than Finance &amp; Crypto or General creators in these reports.</p>
+  </section>
+
+  <div class="grid" style="margin-top:18px">
+    <!-- ============ GOAL ============ -->
+    <section class="card goal" aria-label="Reverse goal calculator">
+      <h2>Reverse it: what's your goal?</h2>
+      <p class="sub">Enter a target payout and see how many verified impressions you'd need.</p>
+      <div class="imp-row">
+        <label class="dollar-field">
+          <span class="sign" aria-hidden="true">$</span>
+          <span class="sr-only">Target payout in dollars</span>
+          <input id="goalInput" type="text" inputmode="decimal" autocomplete="off" value="500" aria-label="Target payout in dollars" />
+        </label>
+      </div>
+      <div class="presets" id="goalPresets" role="group" aria-label="Quick target amounts"></div>
+      <div class="goal-grid">
+        <div class="goal-out">
+          <div class="g-label" id="goalNicheLabel">At Builder &amp; Tech median</div>
+          <div class="g-value" id="goalAtMedian">—</div>
+          <div class="g-note" id="goalAtMedianNote">verified impressions needed</div>
+        </div>
+        <div class="goal-out cautious">
+          <div class="g-label">At cautious $0.50 rate</div>
+          <div class="g-value" id="goalAtCautious">—</div>
+          <div class="g-note">verified impressions needed — the safer target to aim for</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SHARE ============ -->
+    <section class="card share" aria-label="Copy your result">
+      <h2>Post your result on X</h2>
+      <p class="sub">Copy this, paste it into a post, and ask other creators how their real payout compared.</p>
+      <p class="share-text" id="shareText"></p>
+      <div class="btn-row">
+        <button class="btn primary" id="copyBtn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copyLabel">Copy result</span>
+        </button>
+        <button class="btn ghost" id="resetBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>
+          Reset
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ METHODOLOGY ============ -->
+  <section class="card method" aria-label="How these numbers were calculated">
+    <h2>Read this before you budget</h2>
+    <p class="sub">These rates come from <strong style="color:var(--text)">34 public X Original Content Rewards payout reports</strong> from the Nov 6, Nov 20 and Dec 4 payouts — each one showing both the payout and the verified impressions behind it. Treat them as a direction, not a rule or a guarantee.</p>
+
+    <div class="facts">
+      <div class="fact">
+        <h3><span class="fic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>The spread is huge</h3>
+        <p>Inside Builder &amp; Tech alone, reports ran from <strong>$0.49 to $2.90</strong> per 1,000 verified impressions. A great group median does not mean a great payout for you.</p>
+        <div class="spread" aria-hidden="true">
+          <div class="spread-track"><span class="spread-dot" style="left:30.3%"></span></div>
+          <div class="spread-labels"><span>$0.49<br>lowest</span><span class="mid">$1.22<br>median</span><span style="text-align:right">$2.90<br>highest</span></div>
+        </div>
+      </div>
+      <div class="fact">
+        <h3><span class="fic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8"/><path d="M14 6h4v4"/></svg></span>Your own rate moves</h3>
+        <p>Every creator who reported two payouts — <strong>9 of them</strong> — saw their rate change by <strong>more than 15%</strong> between the two. A few swung <strong>40% or more</strong>. Last payout's rate is not next payout's rate.</p>
+      </div>
+      <div class="fact">
+        <h3><span class="fic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>Verified impressions pay</h3>
+        <p>Only verified impressions count toward the payout. Your <strong>total views can be 10x bigger</strong> than your verified impressions and still pay little — always run the numbers on the verified count.</p>
+      </div>
+      <div class="fact">
+        <h3><span class="fic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>Small, self-reported sample</h3>
+        <p>34 reports is a small sample, the numbers are <strong>self-reported</strong>, and people tend to share their good screenshots. The Finance &amp; Crypto and General groups had only <strong>5–6 reports each</strong>, so their medians are the shakiest.</p>
+      </div>
+    </div>
+
+    <div class="budget">Planning around X payouts? Budget off a cautious rate of <strong>$0.50–$1.00 per 1,000 verified impressions</strong> — not the best median you can find. Anything above that is a bonus, not a plan.</div>
+  </section>
+
+  <footer>
+    <span>Built by <span class="handle">@elsie3930</span> · Free tool for X creators</span>
+    <span>Estimates only — X does not publish an official per-impression rate.</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var NICHES = [
+    { id:"builder", name:"Builder & Tech",   rate:1.22, tag:"Builders, devs, AI & tech" },
+    { id:"growth",  name:"Growth on X",      rate:1.23, tag:"Growth tips & creator advice" },
+    { id:"finance", name:"Finance & Crypto", rate:0.54, tag:"Markets, trading & crypto" },
+    { id:"general", name:"General",          rate:0.51, tag:"Everything else" }
+  ];
+  var ALL_RATE = 0.97;
+  var CAUTIOUS_LOW = 0.50, CAUTIOUS_HIGH = 1.00;
+  var DEFAULTS = { niche:"builder", impressions:100000, goal:500 };
+  var PRESETS = [10000, 50000, 78000, 100000, 500000, 1000000];
+  var GOAL_PRESETS = [50, 100, 500, 1000];
+  var SLIDER_MIN = 1000, SLIDER_MAX = 2000000;
+
+  var state = { niche:DEFAULTS.niche, impressions:DEFAULTS.impressions, goal:DEFAULTS.goal };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var nichesEl = $("niches"), presetsEl = $("presets"), goalPresetsEl = $("goalPresets");
+  var impInput = $("impInput"), impSlider = $("impSlider"), goalInput = $("goalInput");
+  var barsEl = $("bars");
+
+  function nicheById(id){
+    for (var i=0;i<NICHES.length;i++) if (NICHES[i].id===id) return NICHES[i];
+    return NICHES[0];
+  }
+  function fmtInt(n){ return Math.round(n).toLocaleString("en-US"); }
+  function fmtCompact(n){
+    if (n >= 1000000) return trimNum(n/1000000) + "M";
+    if (n >= 1000) return trimNum(n/1000) + "K";
+    return String(Math.round(n));
+  }
+  function trimNum(v){ return (Math.round(v*10)/10).toString().replace(/\.0$/,""); }
+  function fmtMoney(n){
+    return "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function fmtMoneyShort(n){
+    if (n >= 100) return "$" + Math.round(n).toLocaleString("en-US");
+    return fmtMoney(n);
+  }
+  function parseNum(str){
+    var v = parseFloat(String(str).replace(/[^0-9.]/g,""));
+    return isFinite(v) ? v : 0;
+  }
+
+  /* ---- build niche cards ---- */
+  var topRate = Math.max.apply(null, NICHES.map(function(n){return n.rate;}));
+  NICHES.forEach(function(n){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "niche";
+    b.dataset.id = n.id;
+    b.setAttribute("aria-pressed", n.id===state.niche ? "true" : "false");
+    b.setAttribute("aria-label", n.name + ", $" + n.rate.toFixed(2) + " per 1,000 verified impressions");
+    b.innerHTML =
+      '<span class="check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>' +
+      '<span class="n-name">' + n.name + '</span>' +
+      '<span class="n-rate">$' + n.rate.toFixed(2) + ' <small>/ 1K verified</small></span>' +
+      '<span class="n-tag' + (n.rate===topRate ? " top" : "") + '">' +
+        (n.rate===topRate ? "Highest median · " : "") + n.tag + '</span>';
+    b.addEventListener("click", function(){
+      state.niche = n.id;
+      render();
+    });
+    nichesEl.appendChild(b);
+  });
+
+  /* ---- build presets ---- */
+  PRESETS.forEach(function(v){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "preset";
+    b.dataset.value = v;
+    b.textContent = fmtCompact(v);
+    b.setAttribute("aria-label", fmtInt(v) + " verified impressions");
+    b.addEventListener("click", function(){
+      state.impressions = v;
+      impInput.value = fmtInt(v);
+      render();
+    });
+    presetsEl.appendChild(b);
+  });
+  GOAL_PRESETS.forEach(function(v){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "preset";
+    b.dataset.value = v;
+    b.textContent = "$" + fmtInt(v);
+    b.setAttribute("aria-label", "Target payout $" + fmtInt(v));
+    b.addEventListener("click", function(){
+      state.goal = v;
+      goalInput.value = fmtInt(v);
+      render();
+    });
+    goalPresetsEl.appendChild(b);
+  });
+
+  /* ---- build comparison bars ---- */
+  var barRows = {};
+  function makeBarRow(key, name, rate, isAll){
+    var row = document.createElement("div");
+    row.className = "bar-row" + (isAll ? " all" : "");
+    row.innerHTML =
+      '<div class="bar-head">' +
+        '<span class="bar-name">' + name + '<span class="you-badge" hidden>Your niche</span></span>' +
+        '<span class="bar-amount"></span>' +
+      '</div>' +
+      '<div class="bar-meta">$' + rate.toFixed(2) + ' per 1,000 verified impressions' +
+        (isAll ? " · across all 34 reports" : " · median") + '</div>' +
+      '<div class="track"><div class="fill"></div></div>';
+    barsEl.appendChild(row);
+    barRows[key] = {
+      row: row,
+      amount: row.querySelector(".bar-amount"),
+      fill: row.querySelector(".fill"),
+      badge: row.querySelector(".you-badge"),
+      rate: rate
+    };
+  }
+  NICHES.forEach(function(n){ makeBarRow(n.id, n.name, n.rate, false); });
+  makeBarRow("all", "All niches combined", ALL_RATE, true);
+
+  /* ---- slider (log scale) ---- */
+  function sliderToImpressions(pos){
+    var t = pos / 1000;
+    return Math.round(Math.exp(Math.log(SLIDER_MIN) + t * (Math.log(SLIDER_MAX) - Math.log(SLIDER_MIN))));
+  }
+  function impressionsToSlider(v){
+    var clamped = Math.min(Math.max(v, SLIDER_MIN), SLIDER_MAX);
+    var t = (Math.log(clamped) - Math.log(SLIDER_MIN)) / (Math.log(SLIDER_MAX) - Math.log(SLIDER_MIN));
+    return Math.round(t * 1000);
+  }
+  impSlider.addEventListener("input", function(){
+    var v = sliderToImpressions(parseInt(impSlider.value, 10));
+    // snap to round numbers for a cleaner feel
+    if (v >= 100000) v = Math.round(v / 5000) * 5000;
+    else if (v >= 10000) v = Math.round(v / 1000) * 1000;
+    else v = Math.round(v / 100) * 100;
+    state.impressions = v;
+    impInput.value = fmtInt(v);
+    render(true);
+  });
+
+  impInput.addEventListener("input", function(){
+    state.impressions = Math.min(parseNum(impInput.value), 1000000000);
+    render(true);
+  });
+  impInput.addEventListener("blur", function(){
+    impInput.value = fmtInt(state.impressions);
+  });
+
+  goalInput.addEventListener("input", function(){
+    state.goal = Math.min(parseNum(goalInput.value), 100000000);
+    render(true);
+  });
+  goalInput.addEventListener("blur", function(){
+    goalInput.value = fmtInt(state.goal);
+  });
+
+  /* ---- copy + reset ---- */
+  var copyBtn = $("copyBtn"), copyLabel = $("copyLabel"), copyTimer = null;
+  copyBtn.addEventListener("click", function(){
+    var text = $("shareText").textContent;
+    function done(){
+      copyBtn.classList.add("copied");
+      copyLabel.textContent = "Copied — paste it on X";
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function(){
+        copyBtn.classList.remove("copied");
+        copyLabel.textContent = "Copy result";
+      }, 2600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text); done();
+    }
+  });
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  $("resetBtn").addEventListener("click", function(){
+    state = { niche:DEFAULTS.niche, impressions:DEFAULTS.impressions, goal:DEFAULTS.goal };
+    impInput.value = fmtInt(state.impressions);
+    goalInput.value = fmtInt(state.goal);
+    render();
+  });
+
+  /* ---- render ---- */
+  function render(keepSlider){
+    var niche = nicheById(state.niche);
+    var imp = state.impressions;
+    var perK = imp / 1000;
+    var payout = perK * niche.rate;
+    var rangeLow = perK * CAUTIOUS_LOW;
+    var rangeHigh = perK * CAUTIOUS_HIGH;
+
+    // niche cards
+    Array.prototype.forEach.call(nichesEl.children, function(el){
+      el.setAttribute("aria-pressed", el.dataset.id === state.niche ? "true" : "false");
+    });
+    // presets
+    Array.prototype.forEach.call(presetsEl.children, function(el){
+      el.classList.toggle("active", parseInt(el.dataset.value,10) === imp);
+    });
+    Array.prototype.forEach.call(goalPresetsEl.children, function(el){
+      el.classList.toggle("active", parseInt(el.dataset.value,10) === state.goal);
+    });
+    // slider
+    if (!keepSlider || document.activeElement !== impSlider) {
+      impSlider.value = impressionsToSlider(imp);
+    }
+    impSlider.style.setProperty("--fill", (impSlider.value / 10) + "%");
+    impSlider.setAttribute("aria-valuetext", fmtInt(imp) + " verified impressions");
+
+    // result panel
+    $("resNiche").textContent = niche.name;
+    var whole = Math.floor(payout);
+    var cents = Math.round((payout - whole) * 100);
+    if (cents === 100) { whole += 1; cents = 0; }
+    $("resPayout").innerHTML = "$" + whole.toLocaleString("en-US") +
+      '<span class="cents">.' + (cents < 10 ? "0" : "") + cents + "</span>";
+    $("resSub").innerHTML = "for <strong>" + fmtInt(imp) + "</strong> verified impressions";
+    $("resRate").textContent = "$" + niche.rate.toFixed(2);
+    $("resRange").textContent = fmtMoneyShort(rangeLow) + " – " + fmtMoneyShort(rangeHigh);
+
+    // verdict: compare against the lowest-paying niche and the all-reports median
+    var lowest = NICHES.reduce(function(a,b){ return b.rate < a.rate ? b : a; });
+    var verdict;
+    if (niche.id === lowest.id) {
+      var top = NICHES.reduce(function(a,b){ return b.rate > a.rate ? b : a; });
+      verdict = "That's the <strong>lowest-paying niche</strong> in the reports. The same impressions at the " +
+        top.name + " median would pay about <strong>" + fmtMoney(perK * top.rate) + "</strong>.";
+    } else {
+      var mult = niche.rate / lowest.rate;
+      verdict = "That's about <strong>" + mult.toFixed(1) + "x</strong> what the same impressions pay at the " +
+        lowest.name + " median (" + fmtMoney(perK * lowest.rate) + "). Niche choice is worth real money.";
+    }
+    $("resVerdict").innerHTML = verdict;
+
+    // comparison bars
+    $("compareSub").textContent = "What " + fmtInt(imp) +
+      " verified impressions would pay at each niche's median rate.";
+    var maxPayout = perK * topRate;
+    Object.keys(barRows).forEach(function(key){
+      var r = barRows[key];
+      var amount = perK * r.rate;
+      r.amount.textContent = fmtMoney(amount);
+      r.fill.style.width = (maxPayout > 0 ? Math.max((amount / maxPayout) * 100, 1.5) : 0) + "%";
+      var isSelected = key === state.niche;
+      r.row.classList.toggle("selected", isSelected);
+      r.badge.hidden = !isSelected;
+    });
+
+    // reverse goal
+    var goal = state.goal;
+    $("goalNicheLabel").textContent = "At " + niche.name + " median";
+    if (goal > 0) {
+      var needMedian = Math.ceil((goal / niche.rate) * 1000);
+      var needCautious = Math.ceil((goal / CAUTIOUS_LOW) * 1000);
+      $("goalAtMedian").textContent = fmtCompact(needMedian);
+      $("goalAtMedianNote").textContent = fmtInt(needMedian) +
+        " verified impressions at $" + niche.rate.toFixed(2) + " per 1,000";
+      $("goalAtCautious").textContent = fmtCompact(needCautious);
+    } else {
+      $("goalAtMedian").textContent = "—";
+      $("goalAtMedianNote").textContent = "Enter a target payout above";
+      $("goalAtCautious").textContent = "—";
+    }
+
+    // share text
+    $("shareText").textContent =
+      "My estimated X payout: " + fmtMoney(payout) + "\n\n" +
+      "Niche: " + niche.name + " ($" + niche.rate.toFixed(2) + " per 1,000 verified impressions)\n" +
+      "Verified impressions: " + fmtInt(imp) + "\n" +
+      "Cautious planning range: " + fmtMoney(rangeLow) + " – " + fmtMoney(rangeHigh) + "\n\n" +
+      "Based on 34 public X payout reports analyzed by @elsie3930. Different niches pay very differently.\n\n" +
+      "Was your real payout higher or lower than this estimate?";
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
